@@ -2,6 +2,17 @@
 
 All notable changes are documented here.
 
+## 0.1.2 - 2026-12-12
+
+No change to the library. `src/` is untouched since 0.1.0, so the built `dist`
+in this tarball is identical to the one in 0.1.1.
+
+### Fixed
+
+- Published provenance. The repository was recreated with a rewritten history,
+  so the commits named by the 0.1.0 and 0.1.1 attestations are no longer in it.
+  This release is built and signed against current `main`.
+
 ## 0.1.1 - 2026-08-25
 
 No change to the library. `src/` is untouched since 0.1.0, so the built `dist`
