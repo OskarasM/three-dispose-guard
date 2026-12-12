@@ -2,13 +2,21 @@
 
 # three-dispose-guard
 
-Ownership-aware GPU resource disposal for Three.js and React Three Fiber.
+**Stops 3D websites slowly filling up graphics memory.**
+
+![Three objects share one asset. They leave one at a time, and the asset is freed only when the last one goes](https://raw.githubusercontent.com/OskarasM/three-dispose-guard/main/.github/media/demo.gif)
+
+If a Three.js page gets slower the longer it stays open, models and textures nobody is using may still be sitting on the graphics card. Deleting them by hand is risky, because something else on the page may still need them. This library keeps track of who is using what, and frees each one only when nobody is left.
+
+**Use it if** your app shares or caches 3D assets, such as a product viewer, a configurator or a scene that loads and unloads models. **You do not need it if** every object has one obvious owner: React Three Fiber already cleans those up.
 
 **[Open the live lab](https://three-dispose-guard.vercel.app)** to run the six proofs in your own browser.
 
 [![CI](https://github.com/OskarasM/three-dispose-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/OskarasM/three-dispose-guard/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/three-dispose-guard)](https://www.npmjs.com/package/three-dispose-guard)
 [![licence](https://img.shields.io/badge/licence-MIT-d8ff53)](LICENSE)
+
+## How it works
 
 Three.js resources are explicit. JavaScript garbage collection does not release their GPU allocations, but disposing every object on unmount is unsafe when another component or cache still owns it.
 
@@ -84,7 +92,7 @@ export function ProductViewer() {
 }
 
 // Eviction is your application's decision, made at a point in its own
-// lifecycle. Do not run it at module load, as this example previously implied.
+// lifecycle. Do not run it at module load.
 export function releaseProductAssets() {
   cache.evict(GLTFLoader, '/shoe.glb')
 }
@@ -248,7 +256,7 @@ Disposal exceptions are reported through both diagnostics and the optional `onEr
 - It cannot infer an application-specific cache eviction policy.
 - Direct disposal by another library cannot be intercepted.
 - A resource with no `dispose()` capability remains outside the guarantee.
-- WebGPU measurement is outside the `0.1.0` scope.
+- WebGPU has not been measured.
 - FinalizationRegistry is intentionally not used because garbage-collection timing is nondeterministic and does not express ownership.
 
 ## Development

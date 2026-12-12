@@ -9,9 +9,8 @@ in this tarball is identical to the one in 0.1.1.
 
 ### Fixed
 
-- Published provenance. The repository was recreated with a rewritten history,
-  so the commits named by the 0.1.0 and 0.1.1 attestations are no longer in it.
-  This release is built and signed against current `main`.
+- Published provenance. The 0.1.0 and 0.1.1 attestations name commits that are not
+  in this repository. This release is built and signed against current `main`.
 
 ## 0.1.1 - 2026-08-25
 
@@ -26,9 +25,8 @@ in this tarball is identical to the one in 0.1.0.
 
 ### Fixed
 
-- Published provenance. The 0.1.0 attestation names a commit from before the
-  repository history was rewritten, so the source it points at is no longer in
-  this repository. This release is built and signed against current `main`.
+- Published provenance. The 0.1.0 attestation names a commit that is not in this
+  repository. This release is built and signed against current `main`.
 
 ## 0.1.0 - 2026-08-22
 
