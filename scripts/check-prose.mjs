@@ -12,9 +12,9 @@
 //
 // Run: node scripts/check-prose.mjs
 
-import { readFileSync } from 'node:fs'
-import { readdir } from 'node:fs/promises'
-import { extname, join } from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { extname } from 'node:path'
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'site-dist', '.git', 'results', '.vite', '.vercel', 'test-results', 'playwright-report'])
 // Prose lives in these. CSS, JSON lockfiles and HTML are excluded because their American
@@ -31,21 +31,19 @@ const AMERICAN =
 // friends). A check that fires on `path.normalize` gets switched off inside a week, and a
 // check nobody runs is worse than a narrower one that everybody does.
 
-async function* walk(dir) {
-  for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      if (SKIP_DIRS.has(entry.name)) continue
-      yield* walk(join(dir, entry.name))
-    } else if (PROSE_EXTENSIONS.has(extname(entry.name))) {
-      yield join(dir, entry.name)
-    }
-  }
+// Files the repository holds or would add: tracked plus untracked, minus anything Git ignores,
+// so local working files that never reach the repository are not checked.
+function repoFiles() {
+  return execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
+    .split('\0')
+    .filter((file) => file && existsSync(file))
+    .filter((file) => !file.split('/').some((part) => SKIP_DIRS.has(part)) && PROSE_EXTENSIONS.has(extname(file)))
 }
 
 const problems = []
 const self = import.meta.url
 
-for await (const file of walk('.')) {
+for (const file of repoFiles()) {
   // This file contains the patterns it looks for.
   if (self.endsWith(file.replace(/\\/g, '/').replace(/^\.\//, ''))) continue
   const lines = readFileSync(file, 'utf8').split('\n')
