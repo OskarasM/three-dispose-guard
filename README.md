@@ -4,7 +4,7 @@
 
 **Stops 3D websites slowly filling up graphics memory.**
 
-![Three objects share one asset. They leave one at a time, and the asset is freed only when the last one goes](https://raw.githubusercontent.com/OskarasM/three-dispose-guard/main/.github/media/demo.gif)
+![Three objects share one model and are removed one at a time. Dispose Guard uploads it once and deletes it after the last one goes. Never cleaning up leaves it in memory, and cleaning up immediately uploads it three times](https://raw.githubusercontent.com/OskarasM/three-dispose-guard/main/.github/media/demo.gif)
 
 If a Three.js page gets slower the longer it stays open, models and textures nobody is using may still be sitting on the graphics card. Deleting them by hand is risky, because something else on the page may still need them. This library keeps track of who is using what, and frees each one only when nobody is left.
 
