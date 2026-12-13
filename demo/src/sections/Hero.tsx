@@ -8,9 +8,9 @@ export function Hero() {
       <div className="hero-copy">
         <h1>Stop 3D websites filling up <em>graphics memory.</em></h1>
         <p className="hero-lede">
-          3D pages can slowly fill graphics memory, and deleting the wrong model or image
-          causes trouble because other objects may still be using it. Dispose Guard keeps
-          track, and deletes each one when nobody needs it any more.
+          Deleting a 3D model or image too early causes trouble, because something else may
+          still be using it. Dispose Guard keeps track, and deletes each one when nobody
+          needs it any more.
         </p>
       </div>
       <SharedDemo />

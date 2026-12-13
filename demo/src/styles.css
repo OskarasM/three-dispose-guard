@@ -178,18 +178,19 @@ pre {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  /* The empty rows centre the words against the panel, whichever is taller. */
   grid-template-areas:
+    ".    demo"
     "copy demo"
-    "next demo";
-  grid-template-rows: auto 1fr;
+    "next demo"
+    ".    demo";
+  grid-template-rows: 1fr auto auto 1fr;
   column-gap: clamp(32px, 4vw, 56px);
-  row-gap: 32px;
-  padding-block: 48px var(--section);
+  padding-block: 40px var(--section);
 }
 
 .hero-copy {
   grid-area: copy;
-  padding-top: 24px;
 }
 
 h1 {
@@ -213,6 +214,7 @@ h1 em {
 
 .hero-next {
   grid-area: next;
+  margin-top: 32px;
 }
 
 .hero-next > p {
@@ -648,6 +650,54 @@ h1 em {
   }
 }
 
+/* A laptop shows 650 to 800px of a page. The panel gives up air before it gives
+   up its last row to the fold. */
+@media (min-width: 961px) and (max-height: 860px) {
+  .hero {
+    padding-top: 24px;
+  }
+
+  .demo-head {
+    gap: 0 16px;
+    padding-block: 10px;
+  }
+
+  .demo-stage canvas {
+    height: 112px;
+  }
+
+  .demo-objects {
+    padding-bottom: 12px;
+  }
+
+  .demo-objects li {
+    gap: 4px;
+  }
+
+  .demo-table thead th {
+    padding-block: 5px;
+  }
+
+  .demo-table th,
+  .demo-table td {
+    padding-block: 5px;
+  }
+
+  .demo-note {
+    padding-block: 8px 10px;
+  }
+}
+
+@media (max-width: 1239px) and (min-width: 961px) {
+  .demo-table th:nth-child(2) {
+    width: 108px;
+  }
+
+  .demo-table th:nth-child(3) {
+    width: 84px;
+  }
+}
+
 @media (max-width: 1024px) {
   .site-footer {
     grid-template-columns: 1fr auto;
@@ -658,16 +708,6 @@ h1 em {
   .site-footer .footer-links {
     grid-column: 1 / -1;
     justify-self: start;
-  }
-
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "copy"
-      "demo"
-      "next";
-    grid-template-rows: none;
-    padding-top: 24px;
   }
 
   .quickstart,
@@ -681,6 +721,23 @@ h1 em {
 
   .built-by-links {
     max-width: 420px;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "copy"
+      "demo"
+      "next";
+    grid-template-rows: none;
+    row-gap: 28px;
+    padding-top: 24px;
+  }
+
+  .hero-next {
+    margin-top: 0;
   }
 }
 
@@ -728,16 +785,12 @@ h1 em {
   }
 
   .hero {
-    row-gap: 24px;
+    row-gap: 20px;
     padding-top: 16px;
   }
 
-  .hero-copy {
-    padding-top: 8px;
-  }
-
   .hero-lede {
-    margin-top: 16px;
+    margin-top: 12px;
     font-size: 16px;
     line-height: 1.5;
   }
@@ -747,16 +800,32 @@ h1 em {
     width: 100%;
   }
 
+  /* The button beside the sentence rather than the title, so the title keeps to
+     one line. */
   .demo-head {
-    padding: 14px 16px;
-  }
-
-  .demo-head p {
-    min-height: 50px;
+    padding: 12px 16px;
   }
 
   .demo-head h2 {
-    font-size: 19px;
+    grid-column: 1 / -1;
+  }
+
+  .demo-head p {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 63px;
+    font-size: var(--text-min);
+    line-height: 1.5;
+  }
+
+  .demo-head .text-button {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .demo-head h2 {
+    font-size: clamp(17px, 4.9vw, 19px);
   }
 
   .demo-stage canvas {
