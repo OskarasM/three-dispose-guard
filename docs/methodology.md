@@ -16,7 +16,7 @@ renderer.info.memory.geometries + renderer.info.memory.textures
 
 `renderer.info.programs.length` is recorded as supporting context.
 
-These values count resources known to Three.js. They do not report GPU bytes, JavaScript heap size or browser-driver allocations. The [Three.js disposal guide](https://threejs.org/manual/en/how-to-dispose-of-objects.html) explains why explicit disposal is required, and the [WebGLRenderer documentation](https://threejs.org/docs/#api/en/renderers/WebGLRenderer.info) defines the renderer information fields.
+These values count resources known to Three.js. The harness uses `WebGLRenderer`, where they do not report GPU bytes, JavaScript heap size or browser-driver allocations. The WebGPU renderer in Three.js does report byte sizes in `renderer.info.memory`, and the harness does not use it. The [Three.js disposal guide](https://threejs.org/manual/en/how-to-dispose-of-objects.html) explains why explicit disposal is required, and the [WebGLRenderer documentation](https://threejs.org/docs/#api/en/renderers/WebGLRenderer.info) defines the renderer information fields.
 
 Shared-resource proofs also inspect the underlying `WebGLTexture` through the test renderer's private properties. That internal access is restricted to the research harness and is not part of the package API.
 

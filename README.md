@@ -251,12 +251,13 @@ Disposal exceptions are reported through both diagnostics and the optional `onEr
 
 ## What this cannot solve
 
-- `renderer.info` does not expose GPU byte usage.
+- It counts resources, not bytes. `WebGLRenderer` reports only counts in `renderer.info.memory`. The WebGPU renderer reports byte sizes there too, and this package does not read them.
 - The package does not own `WebGLRenderer.dispose()` or browser context loss.
 - It cannot infer an application-specific cache eviction policy.
 - Direct disposal by another library cannot be intercepted.
 - A resource with no `dispose()` capability remains outside the guarantee.
-- WebGPU has not been measured.
+- Textures used inside TSL node materials, for example `material.colorNode = texture(t)`, are not collected yet. Until they are, return them from a [custom collector](#custom-collectors).
+- WebGPU has not been tested or measured, and is not supported.
 - FinalizationRegistry is intentionally not used because garbage-collection timing is nondeterministic and does not express ownership.
 
 ## Development

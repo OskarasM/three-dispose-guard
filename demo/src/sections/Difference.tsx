@@ -122,7 +122,8 @@ export function Difference() {
         <p>
           It saves memory and repeated uploads. It does not make drawing faster, so a page
           that never cleans up can look fine until the memory runs out. Sizes here are the
-          images' own data. Three.js does not report graphics memory in megabytes.
+          images' own data, because the WebGL renderer in Three.js counts images and does not
+          report bytes.
         </p>
       </div>
     </section>
