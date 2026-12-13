@@ -6,14 +6,14 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { SiteFooter, SiteHeader } from './chrome'
+import { AuthorBlock, SiteFooter, SiteHeader } from './chrome'
 import { Hero } from './sections/Hero'
 import { Difference } from './sections/Difference'
 import { Lab } from './sections/Lab'
 import { QuickStart } from './sections/QuickStart'
-import { BuiltBy, Decide, Limits } from './sections/Static'
+import { Decide, Limits } from './sections/Static'
 import { PAGE_CYCLES, type ScenarioId } from './research-model'
-import { REPO_URL, explain, formatElapsed } from './site'
+import { AUTHOR, NPM_URL, RELATED, REPO_URL, explain, formatElapsed } from './site'
 import type { BenchmarkVariant, MemorySample } from './webgl-lab'
 import type { ResearchSuite, ScenarioReport } from './research-lab'
 
@@ -25,11 +25,6 @@ const NAV = [
   { href: '#need', label: 'Do I need this?' },
   { href: '#quickstart', label: 'Set it up' },
   { href: '#author', label: 'Author' },
-] as const
-
-const SIBLING_SITES = [
-  { href: 'https://scene-narrator-demo.vercel.app', label: 'scene-narrator' },
-  { href: 'https://realtime-3d-room.vercel.app', label: 'realtime-3d-room' },
 ] as const
 
 export function ResearchApp() {
@@ -157,13 +152,18 @@ export function ResearchApp() {
         <Decide />
         <QuickStart />
         <Limits />
-        <BuiltBy />
+        <AuthorBlock
+          author={AUTHOR}
+          project="I wrote this library to prevent a bug that is easy to miss, and tested it against real WebGL in the browser."
+          sourceUrl={REPO_URL}
+          npmUrl={NPM_URL}
+        />
       </main>
 
       <SiteFooter
         name={BRAND}
-        blurb="Free and open source, MIT licensed."
-        links={SIBLING_SITES}
+        blurb="Safe cleanup for shared 3D models. MIT licensed."
+        related={RELATED}
       />
     </div>
   )

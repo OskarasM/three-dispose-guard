@@ -1,5 +1,3 @@
-import { AUTHOR, NPM_URL, REPO_URL } from '../site'
-
 /* The sections that hold no state and take no props. */
 
 export function Decide() {
@@ -39,27 +37,6 @@ export function Limits() {
         <li>It skips anything without a <code>dispose()</code> method.</li>
         <li>It misses textures used inside TSL node materials, such as <code>colorNode = texture(t)</code>. You have to add those with a custom collector.</li>
         <li>It has not been tested with the WebGPU renderer, so it is not supported there.</li>
-      </ul>
-    </section>
-  )
-}
-
-export function BuiltBy() {
-  return (
-    <section id="author" className="built-by section-shell" aria-labelledby="author-title">
-      <div>
-        <h2 id="author-title">Built by {AUTHOR.name}</h2>
-        <p>
-          I took a bug that is easy to miss, wrote a small library that prevents it, and
-          tested it against real WebGL in a browser. The package is on npm, the tests run on
-          every pull request, and you can rerun every result on this page.
-        </p>
-      </div>
-      <ul className="built-by-links">
-        <li><a className="button button-dark" href={AUTHOR.linkedin}>LinkedIn</a></li>
-        <li><a className="button button-dark" href={AUTHOR.github}>GitHub</a></li>
-        <li><a className="button button-dark" href={REPO_URL}>Source code</a></li>
-        <li><a className="button button-dark" href={NPM_URL}>npm package</a></li>
       </ul>
     </section>
   )
