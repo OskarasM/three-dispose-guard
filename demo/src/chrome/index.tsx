@@ -1,16 +1,16 @@
 /* The portable half of the site.
  *
- * These are the pieces the other two sites in this set reuse verbatim: the
- * header and footer, the numbered section heading, the install command with its
- * copy states, the code card, and the tab picker with its fieldset and
- * aria-pressed semantics. They carry no colour and no project-specific string,
- * so they read from the shared tokens and take everything else as props.
+ * The same file, byte for byte, in all three sites: the header and its phone
+ * menu, the author block, the footer, the install command with its copy states,
+ * the code card, and the tab picker with its fieldset and aria-pressed
+ * semantics. It carries no colour and nothing about one project, so it reads
+ * from the shared tokens and takes everything else as props.
  *
  * One file rather than seven, because the unit of reuse is "copy this into the
  * next repo", and one file is what that copies.
  */
 
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export function ArrowIcon() {
   return (
@@ -47,12 +47,14 @@ interface BrandProps {
 export function Brand({ name, href = '#top', label }: BrandProps) {
   return (
     <a className="brand" href={href} {...(label ? { 'aria-label': label } : {})}>
-      <span className="brand-mark" aria-hidden="true"><span /></span>
+      <span className="brand-mark" aria-hidden="true" />
       <span>{name[0]}<span className="brand-accent">{name[1]}</span></span>
     </a>
   )
 }
 
+/** Under 900px the section links sit behind a Menu button. It closes on Escape,
+ *  on a choice, and as soon as a press or the keyboard focus lands elsewhere. */
 export function SiteHeader({
   name,
   nav,
@@ -62,12 +64,46 @@ export function SiteHeader({
   nav: readonly { href: string; label: string }[]
   sourceUrl: string
 }) {
+  const [open, setOpen] = useState(false)
+  const header = useRef<HTMLElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const leave = (event: Event) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setOpen(false)
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setOpen(false)
+      button.current?.focus()
+    }
+    document.addEventListener('pointerdown', leave, true)
+    document.addEventListener('focusin', leave)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', leave, true)
+      document.removeEventListener('focusin', leave)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+
   return (
-    <header className="site-header">
+    <header className="site-header" ref={header}>
       <Brand name={name} label={`${name[0]}${name[1]} home`} />
-      <nav aria-label="Primary navigation">
+      <button
+        ref={button}
+        className="menu-button"
+        type="button"
+        aria-expanded={open}
+        aria-controls="site-menu"
+        onClick={() => setOpen(!open)}
+      >
+        Menu
+      </button>
+      <nav id="site-menu" className={open ? 'is-open' : undefined} aria-label="Primary navigation">
         {nav.map((item) => (
-          <a key={item.href} href={item.href}>{item.label}</a>
+          <a key={item.href} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>
         ))}
       </nav>
       <a className="header-link" href={sourceUrl}>
@@ -77,49 +113,65 @@ export function SiteHeader({
   )
 }
 
-export function SiteFooter({
-  name,
-  blurb,
-  links,
+/** Who made this and where to reach them. The heading, the first sentence and
+ *  the links are the same on all three sites; the second sentence is about this
+ *  project. */
+export function AuthorBlock({
+  author,
+  project,
+  sourceUrl,
+  npmUrl,
 }: {
-  name: readonly [string, string]
-  blurb: string
-  links?: readonly { href: string; label: string }[]
+  author: { name: string; github: string; linkedin: string }
+  project: string
+  sourceUrl: string
+  npmUrl?: string
 }) {
   return (
-    <footer className="site-footer section-shell">
-      <Brand name={name} />
-      <p>{blurb}</p>
-      <nav className="footer-links" aria-label="Related projects">
-        {links?.map((link) => (
-          <a key={link.href} href={link.href}>{link.label}</a>
-        ))}
-        <a href="#top">Back to top</a>
-      </nav>
-    </footer>
+    <section className="author" id="author" aria-labelledby="author-title">
+      <div className="author-shell">
+        <div>
+          <h2 id="author-title">Built by {author.name}</h2>
+          <p>I build interactive 3D websites with React, TypeScript and Three.js. {project}</p>
+        </div>
+        <ul className="author-links">
+          <li><a className="button" href={author.linkedin}>LinkedIn</a></li>
+          <li><a className="button" href={author.github}>GitHub</a></li>
+          <li><a className="button" href={sourceUrl}>Source code</a></li>
+          {npmUrl ? <li><a className="button" href={npmUrl}>npm package</a></li> : null}
+        </ul>
+      </div>
+    </section>
   )
 }
 
-/** The kicker, the heading and the optional lede beside it. */
-export function SectionHeading({
-  kicker,
-  title,
-  titleId,
-  children,
+export function SiteFooter({
+  name,
+  blurb,
+  related,
 }: {
-  kicker: string
-  title: string
-  titleId: string
-  children?: ReactNode
+  name: readonly [string, string]
+  blurb: string
+  related: readonly { href: string; label: string; about: string }[]
 }) {
   return (
-    <div className="section-heading">
-      <div>
-        <span className="section-number">{kicker}</span>
-        <h2 id={titleId}>{title}</h2>
+    <footer className="site-footer">
+      <div className="footer-row">
+        <Brand name={name} />
+        <p>{blurb}</p>
+        <a className="footer-top" href="#top">Back to top</a>
       </div>
-      {children ? <p>{children}</p> : null}
-    </div>
+      <nav className="footer-links" aria-label="Related projects">
+        <ul>
+          {related.map((site) => (
+            <li key={site.href}>
+              <a href={site.href}>{site.label}</a>
+              <p>{site.about}</p>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </footer>
   )
 }
 
@@ -165,7 +217,7 @@ export function CodeCard({
         <span>{filename}</span>
         {status ? <span className="code-status">{status}</span> : null}
       </div>
-      <pre><code>{children}</code></pre>
+      <pre tabIndex={0} role="region" aria-label={`${filename}, scrollable`}><code>{children}</code></pre>
     </article>
   )
 }

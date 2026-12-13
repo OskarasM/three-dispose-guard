@@ -9,6 +9,9 @@ No change to the library. Documentation and the demo site only.
 ### Changed
 
 - The limits say that textures used inside TSL node materials are not collected yet.
+- The demo site is written in plain words and starts with something to try. The section
+  links have a Menu button on tablets and phones, and the code example can be scrolled
+  from the keyboard.
 
 ### Fixed
 

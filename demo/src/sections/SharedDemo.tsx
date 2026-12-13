@@ -8,8 +8,8 @@ import type {
 
 const approaches: readonly { id: Approach; label: string; rule: string }[] = [
   { id: 'never', label: 'Never clean up', rule: 'Nothing is ever deleted.' },
-  { id: 'immediate', label: 'Clean up immediately', rule: 'Deletes the model when any object leaves.' },
-  { id: 'guard', label: 'Dispose Guard', rule: 'Deletes the model after the last object leaves.' },
+  { id: 'immediate', label: 'Clean up immediately', rule: 'Deletes it when any object leaves.' },
+  { id: 'guard', label: 'Dispose Guard', rule: 'Deletes it after the last object leaves.' },
 ]
 
 const slots = [0, 1, 2] as const
@@ -24,7 +24,7 @@ function statusFor(id: Approach, reading: ApproachReading, state: SharedDemoStat
   if (id === 'never' && unused > 0) {
     if (users > 0) return { text: `1 in use, ${unused} left over that nobody uses.`, bad: true }
     return {
-      text: unused === 1 ? 'Nobody uses it, but it is still there.' : `Nobody uses any of these ${unused}, but they are still there.`,
+      text: unused === 1 ? 'Nobody uses it, but it is still there.' : `Nobody uses these ${unused}, but they are still there.`,
       bad: true,
     }
   }

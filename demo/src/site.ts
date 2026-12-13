@@ -17,6 +17,20 @@ export const AUTHOR = {
   linkedin: 'https://www.linkedin.com/in/oskaras-margevicius/',
 } as const
 
+/** The other two projects, each with what it does in one sentence. */
+export const RELATED = [
+  {
+    href: 'https://scene-narrator-demo.vercel.app',
+    label: 'scene-narrator',
+    about: 'Describes moving 3D scenes in sentences a screen reader can read out.',
+  },
+  {
+    href: 'https://realtime-3d-room.vercel.app',
+    label: 'realtime-3d-room',
+    about: 'A 3D room where visitors see each other move live.',
+  },
+] as const
+
 /* The same three names as the hero demo, so a visitor who tried it recognises
    them in the tests. */
 export const variantMeta: Record<BenchmarkVariant, { label: string; className: string }> = {

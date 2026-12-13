@@ -24,21 +24,19 @@ const html = `<!doctype html><meta charset="utf-8"><style>
   @font-face{font-family:Atkinson;src:${font('atkinson-next-var.woff2')};font-weight:300 800}
   @font-face{font-family:Commit;src:${font('commit-mono-600.woff2')};font-weight:600}
   *{box-sizing:border-box;margin:0}
-  body{width:1200px;height:630px;padding:64px 72px;display:grid;grid-template:auto 1fr auto/1fr 400px;
+  body{width:1200px;height:630px;padding:48px 64px;display:grid;grid-template:40px 1fr/1fr 440px;
     column-gap:56px;color:#f3f5ee;background:#0b0d0c;font-family:Atkinson}
   .brand{display:flex;align-items:center;gap:14px;font:600 26px Commit;letter-spacing:-.03em}
-  .brand svg{width:40px;height:40px}.brand b,em{color:#d8ff53;font-style:normal}
+  .brand svg{width:40px;height:40px}.brand b,em{font-weight:inherit;color:#d8ff53;font-style:normal}
   h1{align-self:center;font:600 76px/1 Archivo;letter-spacing:-.03em}em{font-weight:800}
-  .art{align-self:center;width:400px}
+  .art{align-self:center;width:440px}
   .art text{font:600 22px Atkinson;fill:#10150a;text-anchor:middle}
-  footer{grid-column:1/-1;display:flex;justify-content:space-between;padding-top:24px;
-    border-top:1px solid #2a2f2b;font-size:26px;color:#c3cac2}
+  .author{align-self:center;justify-self:end;font-size:24px;color:#c3cac2}
 </style>
-<div class="brand">${mark}<span>dispose<b>guard</b></span></div><span></span>
+<div class="brand">${mark}<span>dispose<b>guard</b></span></div><span class="author">Built by Oskaras Margevicius</span>
 <h1>Stop 3D websites filling up <em>graphics memory.</em></h1>
 <svg class="art" viewBox="-200 -70 400 270">${[-136, 0, 136].map(cube).join('')}
-  <rect x="-116" y="130" width="232" height="56" fill="#d8ff53"/><text x="0" y="166">One shared model</text></svg>
-<footer><span>Try it in your browser</span><span>Built by Oskaras Margevicius</span></footer>`
+  <rect x="-116" y="130" width="232" height="56" fill="#d8ff53"/><text x="0" y="166">One shared model</text></svg>`
 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
