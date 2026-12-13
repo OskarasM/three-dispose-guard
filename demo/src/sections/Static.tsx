@@ -33,11 +33,12 @@ export function Limits() {
     <section className="limits section-shell" aria-labelledby="limits-title">
       <h2 id="limits-title">What it cannot do</h2>
       <ul>
-        <li>It counts models and images. Three.js does not report megabytes, so neither does this.</li>
+        <li>It counts models and images, not megabytes. The WebGL renderer in Three.js, which this page uses, only reports counts. The newer WebGPU renderer reports bytes as well.</li>
         <li>It does not shut down the renderer. Your app still has to.</li>
         <li>It cannot see a cache you have not told it about, or stop another library deleting something.</li>
         <li>It skips anything without a <code>dispose()</code> method.</li>
-        <li>It has not been tested with WebGPU.</li>
+        <li>It misses textures used inside TSL node materials, such as <code>colorNode = texture(t)</code>. You have to add those with a custom collector.</li>
+        <li>It has not been tested with the WebGPU renderer, so it is not supported there.</li>
       </ul>
     </section>
   )

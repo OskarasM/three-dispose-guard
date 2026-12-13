@@ -2,6 +2,19 @@
 
 All notable changes are documented here.
 
+## Unreleased
+
+No change to the library. Documentation and the demo site only.
+
+### Changed
+
+- The limits say that textures used inside TSL node materials are not collected yet.
+
+### Fixed
+
+- The documentation said Three.js does not report graphics memory in bytes. That is
+  true of `WebGLRenderer`. The WebGPU renderer does, in `renderer.info.memory`.
+
 ## 0.1.2 - 2026-12-12
 
 No change to the library. `src/` is untouched since 0.1.0, so the built `dist`

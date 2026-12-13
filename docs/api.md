@@ -92,6 +92,8 @@ The built-in collector covers:
 
 A render target owns its attachments and is collected as one disposal unit.
 
+It does not look inside TSL node materials. A texture used as `material.colorNode = texture(t)` is not collected yet, so return it from a custom collector.
+
 ## React entry point
 
 Import from `three-dispose-guard/react`.
