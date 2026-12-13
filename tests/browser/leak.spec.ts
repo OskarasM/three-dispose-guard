@@ -238,6 +238,22 @@ test('the hero demo shows live counts for all three approaches', async ({ page }
   expect(await demoCounts(page)).toEqual({ never: loaded, immediate: loaded, guard: loaded })
 })
 
+/* Window sizes with the browser's own bars taken off: two laptops, then a phone. */
+for (const [width, height, last] of [
+  [1366, 650, '.demo-note'],
+  [1536, 730, '.demo-note'],
+  [390, 664, '.demo-objects button'],
+] as const) {
+  test(`the hero demo is not cut off at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: 'Remove object 1' })).toBeEnabled()
+    await page.evaluate(() => document.fonts.ready)
+    const box = await page.locator(last).first().boundingBox()
+    expect(box!.y + box!.height).toBeLessThanOrEqual(height)
+  })
+}
+
 test('the shop comparison shows what stays behind with and without the library', async ({ page }) => {
   await page.goto('/')
   const section = page.getByRole('region', { name: 'What difference does it make?' })
