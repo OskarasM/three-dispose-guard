@@ -1,10 +1,9 @@
-import { ArrowIcon, CodeCard } from '../chrome'
-import { API_GUIDE_URL, R3F_GUIDE_URL } from '../site'
+import { ArrowIcon, CodeCard, InstallCommand } from '../chrome'
+import { API_GUIDE_URL, INSTALL_COMMAND, R3F_GUIDE_URL } from '../site'
 
 const example = `const registry = createResourceRegistry({
-  mode: 'dispose',
+  mode: 'audit', // later: 'dispose'
 })
-
 const cache = createR3FResourceCache({ registry })
 
 <R3FResourceCacheProvider cache={cache}>
@@ -16,8 +15,7 @@ function ProductModel() {
   return <GuardedPrimitive object={gltf.scene} />
 }
 
-// Your cache policy decides when this runs.
-// Never evict at module load.
+// Call this when your app is done with the file.
 export function releaseProductAssets() {
   cache.evict(GLTFLoader, '/shoe.glb')
 }`
@@ -26,27 +24,28 @@ export function QuickStart() {
   return (
     <section id="quickstart" className="quickstart section-shell" aria-labelledby="quickstart-title">
       <div className="quickstart-copy">
-        <span className="section-number">03 / FIVE-MINUTE START</span>
-        <h2 id="quickstart-title">Make the cache an owner.</h2>
-        <p>
-          Use one cache guard for one R3F loader cache. Consumers borrow automatically;
-          eviction is the only action that removes the cache protection.
-        </p>
-        <ol className="guide-steps compact-steps">
-          <li><span>01</span><div><h3>Create</h3><p>Choose audit mode first, then enable disposal after reviewing events.</p></div></li>
-          <li><span>02</span><div><h3>Provide</h3><p>Share one cache guard across every consumer of the same loader entries.</p></div></li>
-          <li><span>03</span><div><h3>Evict</h3><p>Clear through the guard when the application cache policy expires.</p></div></li>
+        <h2 id="quickstart-title">Set it up</h2>
+        <InstallCommand command={INSTALL_COMMAND} id="quickstart-install" />
+        <ol className="guide-steps">
+          <li>
+            <h3>Start in audit mode</h3>
+            <p>It reports what it would delete and deletes nothing. Switch to <code>dispose</code> when the report looks right.</p>
+          </li>
+          <li>
+            <h3>Load models through the cache</h3>
+            <p>Every component that asks for the same file shares one copy.</p>
+          </li>
+          <li>
+            <h3>Say when you are done with a file</h3>
+            <p>Call <code>evict</code>. The model is deleted once the last object using it has gone.</p>
+          </li>
         </ol>
         <nav className="quickstart-links" aria-label="Developer documentation">
-          <a href={R3F_GUIDE_URL}>
-            R3F migration guide <ArrowIcon />
-          </a>
-          <a href={API_GUIDE_URL}>
-            API reference <ArrowIcon />
-          </a>
+          <a className="text-button" href={R3F_GUIDE_URL}>React Three Fiber guide <ArrowIcon /></a>
+          <a className="text-button" href={API_GUIDE_URL}>API reference <ArrowIcon /></a>
         </nav>
       </div>
-      <CodeCard filename="ProductModel.tsx" status="cache safe">{example}</CodeCard>
+      <CodeCard filename="ProductModel.tsx">{example}</CodeCard>
     </section>
   )
 }

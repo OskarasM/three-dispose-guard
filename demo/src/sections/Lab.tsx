@@ -1,9 +1,10 @@
-import { ArrowIcon, DownloadIcon, SectionHeading, TabPicker } from '../chrome'
-import { AssertionList, ComparisonTable, MemoryChart, ResourceMetricsTable } from '../lab/readouts'
-import { scenarios, type ScenarioId } from '../research-model'
-import { flowByScenario, variantMeta, variants } from '../site'
+import { ArrowIcon, DownloadIcon, TabPicker } from '../chrome'
+import { plainResult, previewFor } from '../lab/plain'
+import { AssertionList, ComparisonTable, MemoryChart, ResultRows } from '../lab/readouts'
+import { pageScenarios, type ScenarioId } from '../research-model'
 import type { BenchmarkVariant, MemorySample } from '../webgl-lab'
 import type { ScenarioReport } from '../research-lab'
+import { Suite, type SuiteProps } from './Suite'
 
 function downloadScenario(report: ScenarioReport): void {
   const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' })
@@ -15,47 +16,34 @@ function downloadScenario(report: ScenarioReport): void {
   URL.revokeObjectURL(url)
 }
 
-export interface LabProps {
+const tabs = pageScenarios.map(({ id, plain }) => ({ id, title: plain.question }))
+
+export interface LabProps extends SuiteProps {
   selected: ScenarioId
   onSelect: (scenario: ScenarioId) => void
   report: ScenarioReport | null
   series: Partial<Record<BenchmarkVariant, MemorySample[]>>
-  running: boolean
-  suiteRunning: boolean
   error: string | null
-  resultStatus: string
-  benchmarkTotals: Record<BenchmarkVariant, number> | null
   onRun: () => void
 }
 
-export function Lab({
-  selected,
-  onSelect,
-  report,
-  series,
-  running,
-  suiteRunning,
-  error,
-  resultStatus,
-  benchmarkTotals,
-  onRun,
-}: LabProps) {
-  const definition = scenarios.find((scenario) => scenario.id === selected) ?? scenarios[0]
+export function Lab({ selected, onSelect, report, series, error, onRun, ...suite }: LabProps) {
+  const { running, suiteRunning } = suite
+  const definition = pageScenarios.find((scenario) => scenario.id === selected) ?? pageScenarios[0]
+  const preview = previewFor(selected)
+  const result = report ? plainResult(report) : null
+  const verdictState = error || result?.passed === false ? ' is-fail' : result ? ' is-pass' : ''
 
   return (
-    <section id="lab" className="lab research-lab section-shell" aria-labelledby="lab-title">
-      <SectionHeading
-        kicker="01 / REPRODUCIBLE LAB"
-        title="Test the edge case you actually have."
-        titleId="lab-title"
-      >
-        Every result is generated in this browser. The graph reports Three.js resource
-        counts, never invented GPU-byte estimates.
-      </SectionHeading>
+    <section id="lab" className="lab section-shell" aria-labelledby="lab-title">
+      <div className="lab-heading">
+        <h2 id="lab-title">Test it in your browser</h2>
+        <p>Each test runs real Three.js code in this tab and reports what it finds.</p>
+      </div>
 
       <TabPicker
-        legend="Choose a research scenario"
-        tabs={scenarios}
+        legend="Choose a test"
+        tabs={tabs}
         selected={selected}
         onSelect={onSelect}
         disabled={running || suiteRunning}
@@ -63,92 +51,51 @@ export function Lab({
 
       <div className="experiment-layout">
         <article className="experiment-brief" aria-labelledby="scenario-title">
-          <span className="scenario-index">{definition.index} / 06</span>
-          <h3 id="scenario-title">{definition.title}</h3>
-          <p className="experiment-question">{definition.question}</p>
-          <p>{definition.description}</p>
-
-          <ol className="ownership-timeline" aria-label="Lifecycle timeline">
-            {flowByScenario[selected].map((step, index) => (
-              <li key={step}>
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                {step}
-              </li>
-            ))}
-          </ol>
-
+          <h3 id="scenario-title">{definition.plain.question}</h3>
+          <p>{definition.plain.about}</p>
+          <p className="technical-name">Technical name: {definition.title}</p>
           <button
             className="button button-primary experiment-run"
             type="button"
             onClick={onRun}
             disabled={running || suiteRunning}
           >
-            {running ? 'Running proof...' : 'Run selected proof'}
+            {running ? 'Running...' : report ? 'Run it again' : 'Run this test'}
             {!running && <ArrowIcon />}
           </button>
         </article>
 
-        <article className="lab-panel experiment-results">
-          <p className="sr-only" role="status" aria-live="polite">{resultStatus}</p>
-          <div className="lab-toolbar">
-            {selected === 'unique' ? (
-              <div className="chart-legend" aria-label="Chart legend">
-                {variants.map((variant) => (
-                  <span key={variant}>
-                    <i className={variantMeta[variant].className} aria-hidden="true" />
-                    {variantMeta[variant].label}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <span className="result-mode">Lifecycle assertions</span>
-            )}
-            <span className="measurement-status">
-              <i className={running ? 'live-dot is-running' : 'live-dot'} />
-              {running ? 'measuring' : report ? 'captured' : 'ready'}
-            </span>
+        <article className="experiment-results" aria-labelledby="result-verdict" aria-busy={running}>
+          <div className={`verdict${verdictState}`} role="status" aria-live="polite">
+            <p id="result-verdict">
+              {error ?? result?.verdict ?? (running ? 'Running the test...' : 'Not run yet')}
+            </p>
+            {!error && <p className="verdict-note">{result ? result.note : preview.text}</p>}
           </div>
 
-          {selected === 'unique' ? (
-            <MemoryChart series={series} running={running} />
-          ) : (
-            <div className="proof-stage">
-              <span className="proof-stage-kicker">HANDLE-LEVEL PROOF</span>
-              <div className="proof-flow" aria-hidden="true">
-                {flowByScenario[selected].map((step) => (
-                  <span key={step}>{step}</span>
-                ))}
-              </div>
-              <p>This scenario reports WebGL lifecycle assertions rather than a resource-count series.</p>
-            </div>
-          )}
+          {selected === 'unique' && <MemoryChart series={series} />}
+          <ResultRows rows={result?.rows ?? preview.rows} />
 
-          {benchmarkTotals && <ResourceMetricsTable totals={benchmarkTotals} />}
-
-          <div className="proof-panel">
-            <div className="proof-heading">
-              <div>
-                <span className="section-number">ASSERTIONS</span>
-                <strong>{report ? report.measuredAt.slice(11, 19) : 'waiting for a run'}</strong>
-              </div>
-              {report && (
+          {report && (
+            <details className="evidence">
+              <summary>Show the evidence</summary>
+              <div className="evidence-head">
+                <p>
+                  {report.renderer}. {report.cycles} rounds, finished
+                  at {new Date(report.measuredAt).toLocaleTimeString('en-GB')}.
+                </p>
                 <button className="text-button" type="button" onClick={() => downloadScenario(report)}>
                   <DownloadIcon /> JSON
                 </button>
-              )}
-            </div>
-            <AssertionList report={report} />
-            {report && <ComparisonTable report={report} />}
-            {report && (
-              <div className="evidence-note">
-                <span>{report.renderer}</span>
-                <span>{report.cycles} lifecycle {report.cycles === 1 ? 'step' : 'steps'}</span>
               </div>
-            )}
-          </div>
+              <AssertionList report={report} />
+              <ComparisonTable report={report} />
+            </details>
+          )}
         </article>
       </div>
-      {error && <p className="error-message" role="alert">{error}</p>}
+
+      <Suite {...suite} />
     </section>
   )
 }

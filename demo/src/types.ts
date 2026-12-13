@@ -1,4 +1,4 @@
-import type { BenchmarkReport, SharedAssetProof } from './webgl-lab'
+import type { BenchmarkReport, EarlyDeleteProof, SharedAssetProof } from './webgl-lab'
 import type {
   ResearchSuite,
   ScenarioId,
@@ -11,6 +11,7 @@ declare global {
     __disposeGuard: {
       runBenchmark: (cycles?: number) => Promise<BenchmarkReport>
       runSharedProof: () => Promise<SharedAssetProof>
+      runEarlyDeleteProof: () => Promise<EarlyDeleteProof>
       runScenario: (scenario: ScenarioId, cycles?: number) => Promise<ScenarioReport>
       runResearchSuite: (runs?: number, cyclesPerRun?: number) => Promise<ResearchSuite>
       runR3FStories: () => Promise<R3FStoryReport>

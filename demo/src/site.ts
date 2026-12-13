@@ -3,30 +3,43 @@
 // sibling sites can copy a section without dragging this repo's strings along.
 
 import type { BenchmarkVariant } from './webgl-lab'
-import type { ScenarioId } from './research-model'
 
 export const REPO_URL = 'https://github.com/OskarasM/three-dispose-guard'
+export const NPM_URL = 'https://www.npmjs.com/package/three-dispose-guard'
 export const INSTALL_COMMAND = 'npm i three-dispose-guard'
 export const API_GUIDE_URL = `${REPO_URL}/blob/main/docs/api.md`
 export const R3F_GUIDE_URL = `${REPO_URL}/blob/main/docs/r3f-guide.md`
+export const METHOD_URL = `${REPO_URL}/blob/main/docs/methodology.md`
 
+export const AUTHOR = {
+  name: 'Oskaras Margevicius',
+  github: 'https://github.com/OskarasM',
+  linkedin: 'https://www.linkedin.com/in/oskaras-margevicius/',
+} as const
+
+/* The same three names as the hero demo, so a visitor who tried it recognises
+   them in the tests. */
 export const variantMeta: Record<BenchmarkVariant, { label: string; className: string }> = {
-  unmanaged: { label: 'unmanaged', className: 'series-unmanaged' },
-  naive: { label: 'naive eager', className: 'series-naive' },
-  native: { label: 'native R3F', className: 'series-native' },
+  unmanaged: { label: 'Never clean up', className: 'series-unmanaged' },
+  naive: { label: 'Clean up immediately', className: 'series-naive' },
+  native: { label: 'React Three Fiber', className: 'series-native' },
   guarded: { label: 'Dispose Guard', className: 'series-guarded' },
 }
 
 export const variants = Object.keys(variantMeta) as BenchmarkVariant[]
 
-export const flowByScenario: Record<ScenarioId, readonly string[]> = {
-  unique: ['mount', 'allocate', 'unmount', 'release'],
-  shared: ['owner A', 'owner B', 'release A', 'release B'],
-  cache: ['load', 'protect cache', 'zero users', 'evict'],
-  canvas: ['mount Canvas', 'release scene', 'dispose renderer', 'remount'],
-  churn: ['acquire next', 'release previous', 'repeat', 'evict pool'],
-  'in-flight': ['request', 'evict', 'late resolve', 'clean stale'],
-}
-
 export const formatElapsed = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+
+/** How many products the shop comparison opens. */
+export const PRODUCTS = 20
+
+/** Three.js reports a missing context as "Error creating WebGL context", which
+ *  tells a visitor nothing about what to do next. */
+export function explain(caught: unknown, fallback: string): string {
+  const message = caught instanceof Error ? caught.message : ''
+  if (/webgl/i.test(message)) {
+    return 'This needs WebGL 2, which is not available here. Try turning on hardware acceleration, or use another browser.'
+  }
+  return message ? `${fallback} ${message}` : fallback
+}

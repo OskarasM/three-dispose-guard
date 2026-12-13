@@ -1,7 +1,7 @@
 {
   "name": "three-dispose-guard",
   "short_name": "dispose-guard",
-  "description": "Ownership-aware GPU resource disposal for Three.js and React Three Fiber.",
+  "description": "Stops 3D websites filling up graphics memory. For Three.js and React Three Fiber.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b0d0c",

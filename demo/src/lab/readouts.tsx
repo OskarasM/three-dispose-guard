@@ -7,16 +7,12 @@
 import type { BenchmarkVariant, MemorySample } from '../webgl-lab'
 import type { ResearchSuite, ScenarioReport } from '../research-lab'
 import { variantMeta, variants } from '../site'
+import type { ResultRow } from './plain'
 
-interface MemoryChartProps {
-  series: Partial<Record<BenchmarkVariant, MemorySample[]>>
-  running: boolean
-}
-
-export function MemoryChart({ series, running }: MemoryChartProps) {
+export function MemoryChart({ series }: { series: Partial<Record<BenchmarkVariant, MemorySample[]>> }) {
   const width = 760
-  const height = 280
-  const inset = 28
+  const height = 220
+  const inset = 10
   const populated = Object.entries(series) as [BenchmarkVariant, MemorySample[]][]
   const all = populated.flatMap(([, samples]) => samples)
   const maxCycle = Math.max(1, ...all.map((sample) => sample.cycle))
@@ -28,27 +24,28 @@ export function MemoryChart({ series, running }: MemoryChartProps) {
     return `${x},${y}`
   }).join(' ')
   const chartDescription = all.length === 0
-    ? 'No measurement has been captured yet.'
+    ? 'Empty until the test is run.'
     : populated.map(([variant, samples]) => {
       const final = samples.at(-1)
-      return `${variantMeta[variant].label} ends at ${(final?.geometries ?? 0) + (final?.textures ?? 0)} resources.`
+      return `${variantMeta[variant].label} ends at ${(final?.geometries ?? 0) + (final?.textures ?? 0)} items.`
     }).join(' ')
 
   return (
-    <div className="chart-wrap research-chart-wrap">
+    <div className="chart-wrap">
+      <p className="chart-axis-label">Items in graphics memory</p>
       <svg
         className="memory-chart"
         viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
         role="img"
-        aria-labelledby="research-chart-title research-chart-description"
+        aria-labelledby="memory-chart-title memory-chart-description"
       >
-        <title id="research-chart-title">Three.js resource count by mount cycle</title>
-        <desc id="research-chart-description">{chartDescription}</desc>
-        {[0, 1, 2, 3, 4].map((line) => {
+        <title id="memory-chart-title">Items in graphics memory each time the scene is opened and closed</title>
+        <desc id="memory-chart-description">{chartDescription}</desc>
+        {[0, 1, 2, 3].map((line) => {
           const y = inset + (line / 4) * (height - inset * 2)
           return <line key={line} x1={inset} x2={width - inset} y1={y} y2={y} className="grid-line" />
         })}
-        <line x1={inset} x2={inset} y1={inset} y2={height - inset} className="axis-line" />
         <line x1={inset} x2={width - inset} y1={height - inset} y2={height - inset} className="axis-line" />
         {populated.map(([variant, samples]) => samples.length > 0 && (
           <polyline
@@ -58,23 +55,32 @@ export function MemoryChart({ series, running }: MemoryChartProps) {
           />
         ))}
       </svg>
-      {all.length === 0 && (
-        <div className="chart-empty">
-          <span className="chart-empty-mark">06</span>
-          <p>{running ? 'Running the selected WebGL proof...' : 'Select a scenario, then run its proof'}</p>
-        </div>
-      )}
-      <div className="chart-axis-label chart-axis-y">Three.js resources</div>
-      <div className="chart-axis-label chart-axis-x">mount cycles</div>
+      <p className="chart-axis-label chart-axis-x">Times opened and closed</p>
     </div>
   )
 }
 
-export function AssertionList({ report }: { report: ScenarioReport | null }) {
-  if (!report) {
-    return <p className="result-placeholder">No result yet. The lab never substitutes sample numbers.</p>
-  }
+/** The short comparison. The same rows are shown before a run, with nothing in
+ *  them, so the result fills a shape the reader has already seen. */
+export function ResultRows({ rows }: { rows: readonly ResultRow[] }) {
+  return (
+    <dl className="result-rows">
+      {rows.map((row) => (
+        <div key={row.label}>
+          <dt>
+            {row.variant && <i className={`series-key ${variantMeta[row.variant].className}`} aria-hidden="true" />}
+            {row.label}
+          </dt>
+          <dd className={row.outcome ? `is-${row.tone ?? 'plain'}` : 'is-waiting'}>
+            {row.outcome ?? 'Not run yet'}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 
+export function AssertionList({ report }: { report: ScenarioReport }) {
   return (
     <ul className="assertion-list">
       {report.assertions.map((assertion) => (
@@ -94,13 +100,13 @@ export function ComparisonTable({ report }: { report: ScenarioReport }) {
   return (
     <div className="metrics-table-wrap comparison-table-wrap">
       <table className="metrics-table comparison-table">
-        <caption>Four-behaviour comparison for this scenario</caption>
+        <caption>All four approaches in this test</caption>
         <thead>
           <tr>
-            <th scope="col">Behaviour</th>
+            <th scope="col">Approach</th>
             <th scope="col">Outcome</th>
-            <th scope="col">Evidence</th>
-            <th scope="col">Interpretation</th>
+            <th scope="col">Measured</th>
+            <th scope="col">Detail</th>
           </tr>
         </thead>
         <tbody>
@@ -110,7 +116,7 @@ export function ComparisonTable({ report }: { report: ScenarioReport }) {
               <tr key={variant}>
                 <th scope="row">{variantMeta[variant].label}</th>
                 <td>{comparison?.outcome.replaceAll('-', ' ') ?? 'not reported'}</td>
-                <td>{comparison?.measured ? 'Measured' : 'Not measured'}</td>
+                <td>{comparison?.measured ? 'Yes' : 'No'}</td>
                 <td>{comparison?.detail ?? 'No comparison was reported.'}</td>
               </tr>
             )
@@ -121,43 +127,14 @@ export function ComparisonTable({ report }: { report: ScenarioReport }) {
   )
 }
 
-export function ResourceMetricsTable({ totals }: { totals: Record<BenchmarkVariant, number> }) {
-  return (
-    <div className="metrics-table-wrap">
-      <table className="metrics-table">
-        <caption>Final Three.js resource count after the selected run</caption>
-        <thead>
-          <tr>
-            <th scope="col">Behaviour</th>
-            <th scope="col">Final resources</th>
-          </tr>
-        </thead>
-        <tbody>
-          {variants.map((variant) => (
-            <tr key={variant}>
-              <th scope="row">
-                <span className="series-key">
-                  <i className={variantMeta[variant].className} aria-hidden="true" />
-                  {variantMeta[variant].label}
-                </span>
-              </th>
-              <td><strong>{totals[variant]}</strong></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
 export function SuiteSummaryTable({ suite }: { suite: ResearchSuite }) {
   return (
     <div className="suite-summary">
       <table>
-        <caption>Five-run final resource-count summary</caption>
+        <caption>Items left in graphics memory at the end of each run</caption>
         <thead>
           <tr>
-            <th scope="col">Behaviour</th>
+            <th scope="col">Approach</th>
             <th scope="col">Mean</th>
             <th scope="col">Range</th>
             <th scope="col">Variance</th>

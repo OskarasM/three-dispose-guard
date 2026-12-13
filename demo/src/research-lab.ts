@@ -539,22 +539,22 @@ export async function runScenario(
           detail: 'The assertion checks a native WebGLTexture, not only a JavaScript object.',
         },
         {
-          label: 'Unmanaged final unmount retained the handle',
+          label: 'Without clean-up, the texture stayed in memory',
           passed: proof.unmanagedRetainedAfterFinalUnmount,
-          detail: 'The unmanaged counterfactual left the WebGL allocation registered.',
+          detail: 'Both objects had gone and the WebGL texture was still allocated.',
         },
         {
-          label: 'Eager first release invalidated sharing',
+          label: 'Immediate clean-up deleted a texture still in use',
           passed: proof.eagerInvalidatedSharedHandle,
-          detail: 'The eager counterfactual removed the shared handle while another user remained.',
+          detail: 'Removing the first object deleted the WebGL texture the second object was still using.',
         },
         {
-          label: 'Guarded first release preserved sharing',
+          label: 'Dispose Guard kept the texture for the second object',
           passed: proof.survivedFirstRelease && proof.disposeEventsAfterFirstRelease === 0,
           detail: `${proof.disposeEventsAfterFirstRelease} disposal events occurred after user one.`,
         },
         {
-          label: 'Guarded final release cleaned the resource',
+          label: 'Dispose Guard deleted it after the last object left',
           passed: proof.disposedAfterLastRelease && proof.disposeEventsAfterLastRelease === 3,
           detail: `${proof.disposeEventsAfterLastRelease} final disposal events occurred.`,
         },

@@ -5,25 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b0d0c" />
 
-    <title>three-dispose-guard: ownership-aware GPU disposal for Three.js</title>
+    <title>Dispose Guard: stop 3D websites filling up graphics memory</title>
     <meta
       name="description"
-      content="Three.js resources are not freed by garbage collection, and disposing everything on unmount destroys assets another component still uses. This makes ownership explicit, and proves it with six reproducible measurements you can run here."
+      content="A free library for Three.js and React Three Fiber. It keeps track of which objects share a 3D model or image, and deletes each one when nobody needs it any more. Try it in your browser."
     />
+    <meta name="author" content="Oskaras Margevicius" />
     <link rel="canonical" href="https://three-dispose-guard.vercel.app/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://three-dispose-guard.vercel.app/" />
     <meta property="og:site_name" content="three-dispose-guard" />
-    <meta property="og:title" content="three-dispose-guard: ownership-aware GPU disposal for Three.js" />
+    <meta property="og:title" content="Stop 3D websites filling up graphics memory" />
     <meta
       property="og:description"
-      content="Collection is not disposal. Unmount is not ownership. Six reproducible experiments, raw data included."
+      content="Three objects share one 3D model. Remove them one at a time and see what stays in graphics memory. A free library by Oskaras Margevicius."
     />
     <meta property="og:image" content="https://three-dispose-guard.vercel.app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="three-dispose-guard, ownership-aware GPU resource disposal for Three.js and React Three Fiber." />
+    <meta property="og:image:alt" content="Stop 3D websites filling up graphics memory. Three cubes share one model. Built by Oskaras Margevicius." />
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- The full set, all generated from favicon.svg by scripts/render-icons.mjs

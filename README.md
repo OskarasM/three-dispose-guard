@@ -10,7 +10,7 @@ If a Three.js page gets slower the longer it stays open, models and textures nob
 
 **Use it if** your app shares or caches 3D assets, such as a product viewer, a configurator or a scene that loads and unloads models. **You do not need it if** every object has one obvious owner: React Three Fiber already cleans those up.
 
-**[Open the live lab](https://three-dispose-guard.vercel.app)** to run the six proofs in your own browser.
+**[Open the live lab](https://three-dispose-guard.vercel.app)** to try it and run the tests in your own browser.
 
 [![CI](https://github.com/OskarasM/three-dispose-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/OskarasM/three-dispose-guard/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/three-dispose-guard)](https://www.npmjs.com/package/three-dispose-guard)
