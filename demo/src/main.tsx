@@ -12,6 +12,7 @@ import './types'
 window.__disposeGuard = {
   runBenchmark: async (cycles) => (await import('./webgl-lab')).runBenchmark(cycles),
   runSharedProof: async () => (await import('./webgl-lab')).runSharedAssetProof(),
+  runEarlyDeleteProof: async () => (await import('./webgl-lab')).runEarlyDeleteProof(),
   runScenario: async (scenario, cycles) =>
     (await import('./research-lab')).runScenario(scenario, cycles),
   runResearchSuite: async (runs, cyclesPerRun) =>

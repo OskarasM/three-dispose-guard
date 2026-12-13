@@ -5,24 +5,26 @@
  * against concurrent runs, and the derived strings the live regions announce.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SiteFooter, SiteHeader } from './chrome'
 import { Hero } from './sections/Hero'
+import { Difference } from './sections/Difference'
 import { Lab } from './sections/Lab'
-import { Findings } from './sections/Findings'
 import { QuickStart } from './sections/QuickStart'
-import { CtaBand, Limits, PrincipleStrip } from './sections/Static'
-import { scenarios, type ScenarioId } from './research-model'
-import { REPO_URL, formatElapsed, variants } from './site'
+import { BuiltBy, Decide, Limits } from './sections/Static'
+import { PAGE_CYCLES, type ScenarioId } from './research-model'
+import { REPO_URL, explain, formatElapsed } from './site'
 import type { BenchmarkVariant, MemorySample } from './webgl-lab'
 import type { ResearchSuite, ScenarioReport } from './research-lab'
 
 const BRAND = ['dispose', 'guard'] as const
 
 const NAV = [
-  { href: '#lab', label: 'Research lab' },
-  { href: '#findings', label: 'Findings' },
-  { href: '#quickstart', label: 'Quick start' },
+  { href: '#difference', label: 'The difference' },
+  { href: '#lab', label: 'Tests' },
+  { href: '#need', label: 'Do I need this?' },
+  { href: '#quickstart', label: 'Set it up' },
+  { href: '#author', label: 'Author' },
 ] as const
 
 const SIBLING_SITES = [
@@ -41,10 +43,6 @@ export function ResearchApp() {
   const [suiteElapsedSeconds, setSuiteElapsedSeconds] = useState(0)
   const suiteStartedAt = useRef<number | null>(null)
   const activeOperation = useRef(false)
-  const definition = useMemo(
-    () => scenarios.find((scenario) => scenario.id === selected) ?? scenarios[0],
-    [selected],
-  )
 
   useEffect(() => {
     if (!suiteRunning || suiteStartedAt.current === null) return
@@ -76,7 +74,7 @@ export function ResearchApp() {
     setError(null)
     try {
       const { runScenario } = await import('./research-lab')
-      const next = await runScenario(selected, 50, (variant, sample) => {
+      const next = await runScenario(selected, PAGE_CYCLES, (variant, sample) => {
         setSeries((current) => ({
           ...current,
           [variant]: [...(current[variant] ?? []), sample],
@@ -85,7 +83,7 @@ export function ResearchApp() {
       setSeries(next.series)
       setReport(next)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The WebGL proof could not run.')
+      setError(explain(caught, 'The test could not run.'))
     } finally {
       activeOperation.current = false
       setRunning(false)
@@ -102,9 +100,9 @@ export function ResearchApp() {
     setError(null)
     try {
       const { runResearchSuite } = await import('./research-lab')
-      setSuite(await runResearchSuite(5, 50))
+      setSuite(await runResearchSuite(5, PAGE_CYCLES))
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The research suite could not run.')
+      setError(explain(caught, 'The full set could not run.'))
     } finally {
       if (suiteStartedAt.current !== null) {
         setSuiteElapsedSeconds(Math.round((performance.now() - suiteStartedAt.current) / 1000))
@@ -121,29 +119,18 @@ export function ResearchApp() {
       const { downloadResearchSuite } = await import('./research-lab')
       downloadResearchSuite(suite, format)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'The results could not be downloaded.')
+      setError(explain(caught, 'The results could not be downloaded.'))
     }
   }
 
-  const benchmarkTotals = report?.benchmark
-    ? Object.fromEntries(
-      variants.map((variant) => {
-        const final = report.benchmark![variant].final
-        return [variant, final.geometries + final.textures]
-      }),
-    ) as Record<BenchmarkVariant, number>
-    : null
-
-  const resultStatus = running
-    ? `Running ${definition.title}.`
-    : report
-      ? `${report.title} complete. ${report.assertions.filter((item) => item.passed).length} of ${report.assertions.length} assertions passed.`
-      : `${definition.title} ready.`
+  const failedChecks = suite
+    ? Object.values(suite.scenarioSummary).reduce((sum, item) => sum + item.failedAssertions, 0)
+    : 0
   const suiteStatus = suiteRunning
-    ? `A warm-up pass across six scenarios and five measured runs are in progress. Elapsed ${formatElapsed(suiteElapsedSeconds)}.`
+    ? 'Warming up, then running all six tests five times.'
     : suite
-      ? `Full suite complete in ${formatElapsed(suiteElapsedSeconds)}.`
-      : 'The full suite warms up all six scenarios, then repeats each one in five measured runs.'
+      ? `Finished in ${formatElapsed(suiteElapsedSeconds)}. ${failedChecks === 0 ? 'Every check passed.' : `${failedChecks} checks failed. The download lists them.`}`
+      : ''
 
   return (
     <div id="top">
@@ -151,36 +138,31 @@ export function ResearchApp() {
 
       <main id="main">
         <Hero />
-        <PrincipleStrip />
+        <Difference />
         <Lab
           selected={selected}
           onSelect={selectScenario}
           report={report}
           series={series}
           running={running}
-          suiteRunning={suiteRunning}
           error={error}
-          resultStatus={resultStatus}
-          benchmarkTotals={benchmarkTotals}
           onRun={() => void startScenario()}
-        />
-        <Findings
           suite={suite}
           suiteRunning={suiteRunning}
-          running={running}
           suiteElapsedSeconds={suiteElapsedSeconds}
           suiteStatus={suiteStatus}
           onRunSuite={() => void startSuite()}
           onDownload={(format) => void downloadSuite(format)}
         />
+        <Decide />
         <QuickStart />
         <Limits />
-        <CtaBand />
+        <BuiltBy />
       </main>
 
       <SiteFooter
         name={BRAND}
-        blurb="Ownership-aware Three.js cleanup. MIT licensed."
+        blurb="Free and open source, MIT licensed."
         links={SIBLING_SITES}
       />
     </div>

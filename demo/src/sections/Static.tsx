@@ -1,15 +1,29 @@
-import { ArrowIcon } from '../chrome'
-import { REPO_URL } from '../site'
+import { AUTHOR, NPM_URL, REPO_URL } from '../site'
 
-/* The three sections that hold no state and take no props. Grouped because
- * splitting a nine-line band into its own module is filing, not architecture. */
+/* The sections that hold no state and take no props. */
 
-/** Full-bleed accent band. Punctuation, used twice on the page and no more. */
-export function PrincipleStrip() {
+export function Decide() {
   return (
-    <section className="principle-strip" aria-label="Core principle">
-      <p>Collection is not disposal. Unmount is not ownership.</p>
-      <span>The safe moment is when owners, borrowers and cache protections all reach zero.</span>
+    <section id="need" className="decide section-shell" aria-labelledby="need-title">
+      <h2 id="need-title">Do I need this?</h2>
+      <div className="decide-grid">
+        <div>
+          <h3 className="decide-yes">Yes, if</h3>
+          <ul>
+            <li>several objects share the same model or image</li>
+            <li>your app keeps loaded models ready, as a product viewer or configurator does</li>
+            <li>your scene loads and unloads models while the page stays open</li>
+          </ul>
+        </div>
+        <div>
+          <h3>No, if</h3>
+          <ul>
+            <li>each object has its own model, and one part of the page creates and removes it</li>
+            <li>you use React Three Fiber and share nothing, because it already cleans up</li>
+            <li>your page shows one scene until the visitor leaves</li>
+          </ul>
+        </div>
+      </div>
     </section>
   )
 }
@@ -17,28 +31,35 @@ export function PrincipleStrip() {
 export function Limits() {
   return (
     <section className="limits section-shell" aria-labelledby="limits-title">
-      <span className="section-number">04 / HONEST LIMITS</span>
-      <h2 id="limits-title">What this cannot decide for you.</h2>
-      <div className="limits-grid">
-        <p><strong>GPU bytes</strong> Three.js reports resource counts, not driver allocation size.</p>
-        <p><strong>Context lifecycle</strong> The host still owns renderer disposal and context loss.</p>
-        <p><strong>Foreign caches</strong> Every external cache needs an explicit protection or custom collector.</p>
-        <p><strong>No dispose method</strong> Resources without a disposal capability remain outside the guarantee.</p>
-      </div>
+      <h2 id="limits-title">What it cannot do</h2>
+      <ul>
+        <li>It counts models and images. Three.js does not report megabytes, so neither does this.</li>
+        <li>It does not shut down the renderer. Your app still has to.</li>
+        <li>It cannot see a cache you have not told it about, or stop another library deleting something.</li>
+        <li>It skips anything without a <code>dispose()</code> method.</li>
+        <li>It has not been tested with WebGPU.</li>
+      </ul>
     </section>
   )
 }
 
-export function CtaBand() {
+export function BuiltBy() {
   return (
-    <section className="cta section-shell" aria-labelledby="cta-title">
+    <section id="author" className="built-by section-shell" aria-labelledby="author-title">
       <div>
-        <span className="section-number">AUDIT BEFORE DISPOSAL</span>
-        <h2 id="cta-title">Make ownership visible.</h2>
+        <h2 id="author-title">Built by {AUTHOR.name}</h2>
+        <p>
+          I took a bug that is easy to miss, wrote a small library that prevents it, and
+          tested it against real WebGL in a browser. The package is on npm, the tests run on
+          every pull request, and you can rerun every result on this page.
+        </p>
       </div>
-      <a className="button button-large" href={REPO_URL}>
-        Read the full guide <ArrowIcon />
-      </a>
+      <ul className="built-by-links">
+        <li><a className="button button-dark" href={AUTHOR.linkedin}>LinkedIn</a></li>
+        <li><a className="button button-dark" href={AUTHOR.github}>GitHub</a></li>
+        <li><a className="button button-dark" href={REPO_URL}>Source code</a></li>
+        <li><a className="button button-dark" href={NPM_URL}>npm package</a></li>
+      </ul>
     </section>
   )
 }
